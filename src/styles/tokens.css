@@ -1,0 +1,131 @@
+/**
+ * Universal design tokens — DO NOT DRIFT.
+ *
+ * Tokens are stored as **space-separated RGB triplets** so Tailwind can
+ * apply opacity modifiers (e.g. `bg-primary/20`, `border-danger/30`). The
+ * tailwind config wraps each token in `rgb(var(--token) / <alpha-value>)`.
+ *
+ * Tokens that are consumed via `var(--name)` directly in inline styles or
+ * arbitrary values (`text-[var(--primary-foreground)]`, recharts inline
+ * `fill`) stay as regular CSS color strings.
+ *
+ * Source of truth: DESIGN.md §7 + the universal design system in CLAUDE.md.
+ */
+
+:root {
+  /* Surfaces (RGB triplets) */
+  --bg-app: 246 250 248;
+  --bg-card: 255 255 255;
+  --bg-soft: 234 244 239;
+  --bg-hover: 241 247 244;
+
+  /* Borders (RGB triplets) */
+  --border: 215 229 222;
+  --border-strong: 189 211 200;
+
+  /* Text (RGB triplets) */
+  --text-main: 9 20 19;
+  --text-heading: 22 49 40;
+  --text-body: 75 99 91;
+  --text-muted: 110 133 125;
+  --text-disabled: 156 178 170;
+
+  /* Brand (RGB triplets) */
+  --primary: 40 90 72;
+  --primary-hover: 30 71 56;
+  --secondary: 64 138 113;
+  --accent-mint: 176 228 204;
+
+  /* Semantic (RGB triplets) */
+  --success: 22 163 74;
+  --warning: 217 119 6;
+  --danger: 220 38 38;
+  --info: 14 165 164;
+
+  /* Direct-use colors (regular CSS color strings — never use opacity modifiers) */
+  --primary-foreground: #ffffff;
+
+  /* Chart palette — consumed inline by Recharts (regular CSS colors) */
+  --chart-1: #285a48;
+  --chart-2: #408a71;
+  --chart-3: #b0e4cc;
+  --chart-4: #d97706;
+  --chart-5: #dc2626;
+
+  /* FX-only color (RGB triplet) — used by PixelCanvas etc. so the effect
+     stays visible against each theme's surface. Light = forest primary. */
+  --fx-pixel: 40 90 72;
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg-app: 9 20 19;
+  --bg-card: 19 32 29;
+  --bg-soft: 26 46 40;
+  --bg-hover: 32 55 47;
+
+  --border: 37 67 56;
+  --border-strong: 53 96 79;
+
+  --text-main: 231 255 244;
+  --text-heading: 201 234 217;
+  --text-body: 168 197 183;
+  --text-muted: 127 162 145;
+  --text-disabled: 94 120 108;
+
+  --primary: 64 138 113;
+  --primary-hover: 78 159 132;
+  --secondary: 95 167 140;
+  --accent-mint: 176 228 204;
+
+  --success: 34 197 94;
+  --warning: 245 158 11;
+  --danger: 248 113 113;
+  --info: 45 212 191;
+
+  --primary-foreground: #091413;
+
+  --chart-1: #408a71;
+  --chart-2: #5fa78c;
+  --chart-3: #b0e4cc;
+  --chart-4: #f59e0b;
+  --chart-5: #f87171;
+
+  /* FX color — bright mint so the pixel grid pops on the dark surface. */
+  --fx-pixel: 176 228 204;
+
+  color-scheme: dark;
+}
+
+/* Respect system preference when the user has not explicitly chosen. */
+@media (prefers-color-scheme: dark) {
+  [data-theme='system'] {
+    --bg-app: 9 20 19;
+    --bg-card: 19 32 29;
+    --bg-soft: 26 46 40;
+    --bg-hover: 32 55 47;
+    --border: 37 67 56;
+    --border-strong: 53 96 79;
+    --text-main: 231 255 244;
+    --text-heading: 201 234 217;
+    --text-body: 168 197 183;
+    --text-muted: 127 162 145;
+    --text-disabled: 94 120 108;
+    --primary: 64 138 113;
+    --primary-hover: 78 159 132;
+    --secondary: 95 167 140;
+    --success: 34 197 94;
+    --warning: 245 158 11;
+    --danger: 248 113 113;
+    --info: 45 212 191;
+    --primary-foreground: #091413;
+    --chart-1: #408a71;
+    --chart-2: #5fa78c;
+    --chart-3: #b0e4cc;
+    --chart-4: #f59e0b;
+    --chart-5: #f87171;
+    --fx-pixel: 176 228 204;
+    color-scheme: dark;
+  }
+}

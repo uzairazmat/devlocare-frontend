@@ -1,0 +1,98 @@
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ----- Base layer ------------------------------------------------------- */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-app text-text-body font-sans;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-text-main tracking-tight;
+  }
+
+  /* Use the Urdu font automatically when html[dir="rtl"] is set */
+  [dir='rtl'] {
+    @apply font-urdu;
+  }
+
+  /* Visible focus for keyboard users */
+  :focus-visible {
+    @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-app;
+  }
+
+  /* Reduce motion when the user prefers it */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* Skip link for keyboard / screen-reader users */
+  .skip-to-content {
+    @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50
+           focus:rounded-xl focus:bg-card focus:px-4 focus:py-2 focus:text-sm
+           focus:shadow-md focus:ring-2 focus:ring-primary;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/* ----- Component-level utility patterns -------------------------------- */
+@layer components {
+  .card {
+    @apply rounded-2xl border border-border bg-card p-6;
+  }
+  .card-soft {
+    @apply rounded-2xl border border-border bg-soft p-6;
+  }
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+  .input-base {
+    @apply h-11 w-full rounded-xl border border-border bg-card px-4 text-sm
+           text-text-main placeholder:text-text-muted
+           focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20
+           disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .textarea-base {
+    @apply min-h-[120px] w-full rounded-2xl border border-border bg-card px-4 py-3 text-sm
+           text-text-main placeholder:text-text-muted
+           focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20
+           disabled:cursor-not-allowed disabled:opacity-60;
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "appName": "DevloCare",
+  "tagline": "Your AI-powered smart health assistant",
+  "actions": {
+    "submit": "Submit",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "retry": "Retry",
+    "close": "Close",
+    "newConsultation": "New consultation",
+    "logout": "Log out",
+    "login": "Log in",
+    "register": "Create account",
+    "exportPdf": "Export PDF",
+    "viewDetails": "View details"
+  },
+  "nav": {
+    "chat": "Chat",
+    "history": "History",
+    "settings": "Settings",
+    "admin": "Admin",
+    "dashboard": "Dashboard",
+    "consultations": "Consultations",
+    "feedback": "Feedback",
+    "knowledgeBase": "Knowledge base",
+    "users": "Users"
+  },
+  "chat": {
+    "placeholder": "Describe your symptoms — what hurts, when it started, how severe…",
+    "submitHint": "Press Cmd/Ctrl + Enter to send",
+    "metaTitle": "Add patient details (optional)",
+    "age": "Age",
+    "sex": "Sex",
+    "duration": "Duration",
+    "severity": "Severity",
+    "pregnancy": "Currently pregnant",
+    "chronic": "Chronic conditions",
+    "thinking": "Reading your symptoms…",
+    "topConditions": "Most likely conditions",
+    "specialist": "Recommended specialist",
+    "careTips": "Care tips",
+    "redFlags": "Red flags — seek care if you notice…",
+    "explanation": "Why this prediction",
+    "keySymptoms": "Key symptoms",
+    "rateThis": "Was this helpful?"
+  },
+  "triage": {
+    "self_care": "Self-care",
+    "see_gp": "See a GP",
+    "urgent_care": "Urgent care"
+  },
+  "states": {
+    "loading": "Loading…",
+    "empty": "Nothing to show yet.",
+    "error": "Something went wrong.",
+    "guestHistory": "Log in to save and view your consultation history."
+  },
+  "disclaimer": "This tool provides general health information and is not a substitute for professional medical advice. Always consult a qualified healthcare provider."
+}

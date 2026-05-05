@@ -1,0 +1,18 @@
+{
+  "generic": "Something went wrong. Please try again.",
+  "network_error": "Could not reach the server. Check your connection.",
+  "unauthorized": "Please log in to continue.",
+  "forbidden": "You don't have permission to do that.",
+  "not_found": "We couldn't find that.",
+  "validation_error": "Please double-check the highlighted fields.",
+  "email_taken": "That email is already registered.",
+  "username_taken": "That username is taken.",
+  "weak_password": "Choose a stronger password.",
+  "invalid_credentials": "Username or password is incorrect.",
+  "rate_limited": "Too many requests — please slow down and try again.",
+  "history_not_found": "Consultation not found.",
+  "history_export_empty": "No consultations available to export.",
+  "feedback_log_not_found": "We couldn't find that consultation.",
+  "invalid_export_request": "Provide either log_ids or last_n, not both.",
+  "pii_detected": "Please remove personal info (email, phone, CNIC, card number) before submitting."
+}

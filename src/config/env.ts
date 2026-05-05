@@ -1,0 +1,70 @@
+/**
+ * Runtime-validated environment.
+ *
+ * Imports of `import.meta.env.VITE_*` are confined to THIS file. Everywhere
+ * else uses the typed, parsed `env` export. If a required value is missing
+ * or malformed, the app refuses to start with a clear error — production
+ * builds shouldn't ship with broken config.
+ */
+import { z } from 'zod';
+
+const booleanish = z
+  .union([z.boolean(), z.string()])
+  .transform((v) => (typeof v === 'boolean' ? v : v.toLowerCase() === 'true'));
+
+const EnvSchema = z.object({
+  API_BASE_URL: z.string().url({ message: 'VITE_API_BASE_URL must be a valid URL' }),
+  APP_NAME: z.string().min(1).default('DevloCare'),
+  /**
+   * Path or URL of the brand logo. Anything <img src=…> can load works:
+   *   /logo.svg               → loaded from /public/logo.svg
+   *   /assets/clinic.png      → from /public/assets/clinic.png
+   *   https://cdn…/logo.png   → remote URL
+   * Default falls back to the favicon so the UI never breaks.
+   */
+  BRAND_LOGO_URL: z.string().min(1).default('/favicon.svg'),
+  DEFAULT_LANGUAGE: z.enum(['English', 'Urdu']).default('English'),
+  ENABLE_VOICE: booleanish.default(false),
+  ENABLE_DEVTOOLS: booleanish.default(false),
+  TOKEN_STORAGE: z.enum(['session', 'memory']).default('session'),
+  SENTRY_DSN: z.string().optional(),
+  BUILD_VERSION: z.string().default('dev'),
+  IS_DEV: z.boolean(),
+  IS_PROD: z.boolean(),
+});
+
+export type Env = z.infer<typeof EnvSchema>;
+
+function readEnv(): Env {
+  const raw = {
+    API_BASE_URL: import.meta.env.VITE_API_BASE_URL,
+    APP_NAME: import.meta.env.VITE_APP_NAME,
+    BRAND_LOGO_URL: import.meta.env.VITE_BRAND_LOGO_URL,
+    DEFAULT_LANGUAGE: import.meta.env.VITE_DEFAULT_LANGUAGE,
+    ENABLE_VOICE: import.meta.env.VITE_ENABLE_VOICE,
+    ENABLE_DEVTOOLS: import.meta.env.VITE_ENABLE_DEVTOOLS,
+    TOKEN_STORAGE: import.meta.env.VITE_TOKEN_STORAGE,
+    SENTRY_DSN: import.meta.env.VITE_SENTRY_DSN,
+    BUILD_VERSION: import.meta.env.VITE_BUILD_VERSION,
+    IS_DEV: import.meta.env.DEV,
+    IS_PROD: import.meta.env.PROD,
+  };
+
+  const parsed = EnvSchema.safeParse(raw);
+  if (!parsed.success) {
+    // Aggregate Zod issues into a readable message and bail.
+    const issues = parsed.error.issues
+      .map((i) => `  • ${i.path.join('.') || '(root)'} — ${i.message}`)
+      .join('\n');
+    const message =
+      `[DevloCare] Invalid environment configuration:\n${issues}\n\n` +
+      `Make sure your .env file matches .env.example.`;
+    // eslint-disable-next-line no-console
+    console.error(message);
+    throw new Error(message);
+  }
+
+  return parsed.data;
+}
+
+export const env: Env = readEnv();
