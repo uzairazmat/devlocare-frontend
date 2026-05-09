@@ -10,7 +10,16 @@ module.exports = {
     'plugin:react-hooks/recommended',
     'prettier',
   ],
-  ignorePatterns: ['dist', '.eslintrc.cjs', 'node_modules', 'coverage'],
+  ignorePatterns: [
+    'dist',
+    '.eslintrc.cjs',
+    'node_modules',
+    'coverage',
+    // tsc-emitted byproducts of the node-config project reference.
+    'vite.config.{js,d.ts}',
+    'tailwind.config.{js,d.ts}',
+    'postcss.config.d.ts',
+  ],
   parser: '@typescript-eslint/parser',
   parserOptions: {
     ecmaVersion: 'latest',

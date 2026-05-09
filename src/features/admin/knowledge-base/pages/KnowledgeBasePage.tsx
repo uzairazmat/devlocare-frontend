@@ -129,7 +129,13 @@ export default function KnowledgeBasePage() {
         </Card>
       )}
 
+      {/* `key` forces a fresh form mount each time we switch between
+          create-mode and editing a different disease — without it, the
+          react-hook-form instance hangs onto whatever the previous
+          session typed (e.g. opening "Add new" right after closing
+          an edit would show the edited disease's fields). */}
       <KbDialog
+        key={editing ? `edit-${editing.disease_id}` : creating ? 'create' : 'closed'}
         open={creating || Boolean(editing)}
         onOpenChange={(o) => {
           if (!o) {

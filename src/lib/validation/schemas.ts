@@ -13,19 +13,27 @@ const usernameRegex = /^[A-Za-z0-9_.-]+$/;
 export const RegisterSchema = z.object({
   username: z
     .string()
+    .trim()
     .min(3, 'Username must be at least 3 characters')
     .max(50, 'Username is too long')
-    .regex(usernameRegex, 'Use letters, digits, _, -, or .'),
-  email: z.string().email('Enter a valid email'),
+    .regex(/^\S+$/, 'Username cannot contain spaces — try underscore (e.g. usman_uzair)')
+    .regex(usernameRegex, 'Use only letters, digits, underscore, dash, or dot'),
+  email: z
+    .string()
+    .trim()
+    .min(1, 'Email is required')
+    .email('Enter a valid email address'),
   password: z
     .string()
     .min(8, 'Password must be at least 8 characters')
-    .max(128, 'Password is too long'),
+    .max(128, 'Password is too long')
+    .regex(/[A-Za-z]/, 'Password must include at least one letter')
+    .regex(/[0-9]/, 'Password must include at least one number'),
   age: z
     .number({ invalid_type_error: 'Age must be a number' })
-    .int()
-    .min(0)
-    .max(120)
+    .int('Age must be a whole number')
+    .min(0, 'Age cannot be negative')
+    .max(120, 'Age looks too high')
     .optional()
     .nullable(),
   sex: z.enum(['Male', 'Female', 'Other']).optional().nullable(),
@@ -34,7 +42,7 @@ export const RegisterSchema = z.object({
 export type RegisterFormValues = z.infer<typeof RegisterSchema>;
 
 export const LoginSchema = z.object({
-  username_or_email: z.string().min(3, 'Enter your username or email'),
+  username_or_email: z.string().trim().min(3, 'Enter your username or email'),
   password: z.string().min(1, 'Enter your password'),
 });
 export type LoginFormValues = z.infer<typeof LoginSchema>;

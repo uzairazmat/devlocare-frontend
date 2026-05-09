@@ -35,8 +35,17 @@ export default function RegisterPage() {
   };
 
   async function onSubmit(values: RegisterFormValues) {
+    // Belt-and-braces: trim once more before sending so accidental
+    // whitespace from autofill never reaches the backend (it would 500
+    // on payloads like "usman uzair " under the username column).
+    const payload: RegisterFormValues = {
+      ...values,
+      username: values.username.trim(),
+      email: values.email.trim(),
+    };
+
     try {
-      await reg.mutateAsync(values);
+      await reg.mutateAsync(payload);
       navigate(ROUTES.CHAT, { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {
@@ -55,6 +64,28 @@ export default function RegisterPage() {
         }
         if (err.isRateLimited()) {
           toast.error(t('errors.rate_limited', 'Too many attempts. Please try later.'));
+          return;
+        }
+        if (err.isValidation()) {
+          toast.error(
+            t(
+              'errors.validation',
+              'Some fields are invalid. Please check your username, email, and password.',
+            ),
+          );
+          return;
+        }
+        if (err.isServer()) {
+          toast.error(
+            t(
+              'errors.server',
+              "Server couldn't process this signup. Try a different username (no spaces) or contact support.",
+            ),
+          );
+          return;
+        }
+        if (err.isNetwork()) {
+          toast.error(t('errors.network', 'Network error — check your connection and retry.'));
           return;
         }
         toast.error(err.message);

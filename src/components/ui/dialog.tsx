@@ -17,6 +17,7 @@ export function DialogContent({
       <DialogPrimitive.Content
         className={cn(
           'fixed left-1/2 top-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2',
+          'max-h-[90vh] overflow-y-auto',
           'rounded-2xl border border-border bg-card p-6 shadow-md animate-fade-in',
           'focus:outline-none',
           className,

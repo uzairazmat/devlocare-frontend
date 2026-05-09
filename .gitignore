@@ -20,6 +20,16 @@ build
 coverage
 *.tsbuildinfo
 
+# tsc-emit byproducts of the `tsconfig.node.json` project reference. They
+# are redirected to node_modules/.tmp/, but older checkouts may still have
+# them sitting next to the config sources — never commit them.
+vite.config.d.ts
+vite.config.js
+tailwind.config.d.ts
+tailwind.config.js
+postcss.config.d.ts
+postcss.config.js.map
+
 # Editor / OS
 .vscode/*
 !.vscode/extensions.json

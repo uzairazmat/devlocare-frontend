@@ -13,8 +13,19 @@
   }
 
   html {
+    /* Tighter base size — desktop 100% browser zoom was visually too large
+       at the default 16px. 14px brings line-heights & paddings closer to
+       the GPT/Linear feel the design references aim for. */
+    font-size: 14px;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Slightly larger on very wide displays so it doesn't look thin. */
+  @media (min-width: 1536px) {
+    html {
+      font-size: 15px;
+    }
   }
 
   body {
@@ -90,9 +101,16 @@
            disabled:cursor-not-allowed disabled:opacity-60;
   }
   .textarea-base {
-    @apply min-h-[120px] w-full rounded-2xl border border-border bg-card px-4 py-3 text-sm
+    @apply min-h-[80px] w-full rounded-2xl border border-border bg-card px-4 py-3 text-sm
            text-text-main placeholder:text-text-muted
            focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20
            disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  /* Composer-specific textarea: tighter, GPT-style — collapses to a single
+     line, grows up to a few rows, never balloons the chat layout. */
+  .textarea-composer {
+    @apply w-full resize-none border-0 bg-transparent text-sm leading-6
+           text-text-main placeholder:text-text-muted
+           focus:outline-none focus:ring-0;
   }
 }

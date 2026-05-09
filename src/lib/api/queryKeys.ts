@@ -1,4 +1,4 @@
-import type { ConsultationsQuery, KbQuery, PageQuery } from '@/types/api';
+import type { AdminUsersQuery, ConsultationsQuery, KbQuery, PageQuery } from '@/types/api';
 
 /**
  * Centralised TanStack Query keys.
@@ -27,5 +27,6 @@ export const qk = {
     feedbackList: (q: PageQuery) => ['admin', 'feedbackList', q] as const,
     kb: (q: KbQuery) => ['admin', 'kb', q] as const,
     kbItem: (id: number) => ['admin', 'kb', id] as const,
+    users: (q: AdminUsersQuery) => ['admin', 'users', q] as const,
   },
 } as const;

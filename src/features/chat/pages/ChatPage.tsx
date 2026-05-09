@@ -15,6 +15,7 @@ import { toast } from '@/stores/useToastStore';
 import type { PredictionResponse } from '@/types/api';
 import { Card } from '@/components/ui/card';
 import { containsCrisis } from '@/lib/safety/crisisKeywords';
+import { QUESTION_PREVIEW_CHARS } from '@/config/constants';
 
 interface ConversationTurn {
   id: string;
@@ -71,16 +72,14 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-3.5rem)] w-full max-w-3xl flex-col px-4 md:px-6">
+    <div className="mx-auto flex h-[calc(100vh-3.5rem)] w-full max-w-2xl flex-col px-3 md:px-4">
       <div ref={scrollRef} className="flex-1 space-y-6 overflow-y-auto py-6" aria-live="polite">
         {conversation.length === 0 ? (
           <EmptyHero />
         ) : (
           conversation.map((m) => (
             <article key={m.id} className="space-y-4 animate-fade-in">
-              <div className="ms-auto max-w-[85%] rounded-2xl bg-primary px-4 py-2.5 text-sm text-[var(--primary-foreground)] [direction:inherit]">
-                {m.question}
-              </div>
+              <QuestionBubble text={m.question} />
               {m.crisis ? <EmergencyResourcesCard /> : null}
               {m.answer ? (
                 <>
@@ -103,9 +102,38 @@ export default function ChatPage() {
         )}
       </div>
 
-      <div className="space-y-3 pb-6 pt-2">
+      <div className="space-y-2 pb-4 pt-2">
         <Disclaimer />
         <Composer onSubmit={handleSubmit} isPending={predict.isPending} />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The user's submitted question, rendered as a chat bubble. Long messages
+ * collapse to `QUESTION_PREVIEW_CHARS` with a "See more / less" toggle so the
+ * conversation flow stays scannable.
+ */
+function QuestionBubble({ text }: { text: string }) {
+  const { t } = useTranslation();
+  const [expanded, setExpanded] = useState(false);
+  const isLong = text.length > QUESTION_PREVIEW_CHARS;
+  const visible = !isLong || expanded ? text : `${text.slice(0, QUESTION_PREVIEW_CHARS).trimEnd()}…`;
+
+  return (
+    <div className="flex justify-end">
+      <div className="ms-auto max-w-[88%] rounded-2xl bg-primary px-4 py-2.5 text-sm text-[var(--primary-foreground)] [direction:inherit]">
+        <p className="whitespace-pre-wrap break-words">{visible}</p>
+        {isLong ? (
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            className="mt-1 text-[11px] font-medium underline-offset-2 hover:underline opacity-90"
+          >
+            {expanded ? t('actions.seeLess', 'See less') : t('actions.seeMore', 'See more')}
+          </button>
+        ) : null}
       </div>
     </div>
   );

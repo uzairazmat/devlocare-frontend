@@ -12,6 +12,16 @@ const booleanish = z
   .union([z.boolean(), z.string()])
   .transform((v) => (typeof v === 'boolean' ? v : v.toLowerCase() === 'true'));
 
+const positiveInt = (fallback: number) =>
+  z
+    .union([z.number(), z.string()])
+    .optional()
+    .transform((v) => {
+      if (v === undefined || v === '') return fallback;
+      const n = typeof v === 'number' ? v : Number(v);
+      return Number.isFinite(n) && n > 0 ? Math.floor(n) : fallback;
+    });
+
 const EnvSchema = z.object({
   API_BASE_URL: z.string().url({ message: 'VITE_API_BASE_URL must be a valid URL' }),
   APP_NAME: z.string().min(1).default('DevloCare'),
@@ -31,6 +41,16 @@ const EnvSchema = z.object({
   BUILD_VERSION: z.string().default('dev'),
   IS_DEV: z.boolean(),
   IS_PROD: z.boolean(),
+
+  // Tunable limits — see .env.example
+  HISTORY_PAGE_SIZE: positiveInt(10),
+  ADMIN_PAGE_SIZE: positiveInt(10),
+  KB_PAGE_SIZE: positiveInt(15),
+  SYMPTOM_MIN_CHARS: positiveInt(5),
+  SYMPTOM_MAX_CHARS: positiveInt(500),
+  FEEDBACK_TEXT_MAX: positiveInt(1000),
+  QUESTION_PREVIEW_CHARS: positiveInt(180),
+  HISTORY_RAW_PREVIEW_CHARS: positiveInt(240),
 });
 
 export type Env = z.infer<typeof EnvSchema>;
@@ -48,6 +68,14 @@ function readEnv(): Env {
     BUILD_VERSION: import.meta.env.VITE_BUILD_VERSION,
     IS_DEV: import.meta.env.DEV,
     IS_PROD: import.meta.env.PROD,
+    HISTORY_PAGE_SIZE: import.meta.env.VITE_HISTORY_PAGE_SIZE,
+    ADMIN_PAGE_SIZE: import.meta.env.VITE_ADMIN_PAGE_SIZE,
+    KB_PAGE_SIZE: import.meta.env.VITE_KB_PAGE_SIZE,
+    SYMPTOM_MIN_CHARS: import.meta.env.VITE_SYMPTOM_MIN_CHARS,
+    SYMPTOM_MAX_CHARS: import.meta.env.VITE_SYMPTOM_MAX_CHARS,
+    FEEDBACK_TEXT_MAX: import.meta.env.VITE_FEEDBACK_TEXT_MAX,
+    QUESTION_PREVIEW_CHARS: import.meta.env.VITE_QUESTION_PREVIEW_CHARS,
+    HISTORY_RAW_PREVIEW_CHARS: import.meta.env.VITE_HISTORY_RAW_PREVIEW_CHARS,
   };
 
   const parsed = EnvSchema.safeParse(raw);

@@ -6,7 +6,9 @@
     "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true,
     "strict": true,
-    "types": ["node"]
+    "types": ["node"],
+    "outDir": "node_modules/.tmp/tsc-node",
+    "tsBuildInfoFile": "node_modules/.tmp/tsc-node/.tsbuildinfo"
   },
   "include": ["vite.config.ts", "tailwind.config.ts", "postcss.config.js", "playwright.config.ts"]
 }

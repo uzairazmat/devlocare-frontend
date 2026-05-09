@@ -8,6 +8,8 @@ import { apiGet, apiPost, apiPut, apiDelete, http } from './axios';
 import type {
   AdminConsultationDetail,
   AdminConsultationListResponse,
+  AdminUsersListResponse,
+  AdminUsersQuery,
   ConsultationsQuery,
   CreateAdminBody,
   DashboardCounters,
@@ -99,6 +101,8 @@ export const api = {
     kbDelete: (id: number) => apiDelete<MessageResponse>(`/admin/diseases/${id}`),
 
     users: {
+      list: (params: AdminUsersQuery) =>
+        apiGet<AdminUsersListResponse>('/admin/users', { params }),
       createAdmin: (body: CreateAdminBody) =>
         apiPost<User>('/admin/users/create-admin', body),
       promote: (userId: number) => apiPost<User>(`/admin/users/${userId}/promote`),

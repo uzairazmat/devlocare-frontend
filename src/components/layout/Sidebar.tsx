@@ -1,7 +1,14 @@
 import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Plus, MessageSquare, Loader2, History as HistoryIcon } from 'lucide-react';
+import {
+  Plus,
+  MessageSquare,
+  Loader2,
+  History as HistoryIcon,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from 'lucide-react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useSidebarStore } from '@/stores/useSidebarStore';
@@ -12,6 +19,7 @@ import { TriagePill } from '@/components/ui/pill';
 import { ROUTES } from '@/config/routes';
 import { fromNow } from '@/lib/utils/format';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
+import { useShortcut } from '@/hooks/useShortcut';
 import { cn } from '@/lib/utils/cn';
 import { useRef } from 'react';
 
@@ -38,9 +46,16 @@ export function Sidebar({ onNavigate, variant = 'desktop' }: SidebarProps = {}) 
   const { t } = useTranslation();
   const navigate = useNavigate();
   const collapsed = useSidebarStore((s) => s.collapsed);
+  const toggleCollapse = useSidebarStore((s) => s.toggle);
   const user = useAuthStore((s) => s.user);
   const resetDraft = useChatDraftStore((s) => s.reset);
   const isMobile = variant === 'mobile';
+
+  // Cmd/Ctrl+B toggles the desktop rail — same shortcut Claude/GPT use.
+  useShortcut({ mod: true, key: 'b', enabled: !isMobile }, (e) => {
+    e.preventDefault();
+    toggleCollapse();
+  });
 
   const {
     items,
@@ -72,23 +87,47 @@ export function Sidebar({ onNavigate, variant = 'desktop' }: SidebarProps = {}) 
   return (
     <aside
       className={cn(
-        // Desktop: hidden on <md, narrow rail when collapsed.
-        // Mobile: always visible, full height of its container.
+        // Desktop: sticky to the topbar so the rail visually stays full-height
+        // as the main content scrolls. Without `sticky`, the sidebar shared
+        // the page's scroll height and ran out below short pages.
+        // Mobile variant: rendered inside the off-canvas drawer so it just
+        // fills its container.
         isMobile
           ? 'flex h-full w-full flex-col bg-card'
-          : 'hidden h-[calc(100vh-3.5rem)] w-[260px] shrink-0 border-e border-border bg-card md:flex md:flex-col',
+          : 'sticky top-14 z-20 hidden h-[calc(100vh-3.5rem)] w-[260px] shrink-0 self-start border-e border-border bg-card transition-[width] duration-200 md:flex md:flex-col',
         !isMobile && collapsed && 'md:w-[64px]',
       )}
       aria-label="Sidebar"
     >
-      <div className="p-3">
+      {/* Top row: collapse toggle (desktop only) + new-consultation button */}
+      <div
+        className={cn(
+          'flex items-center gap-2 p-3',
+          !isMobile && collapsed && 'flex-col',
+        )}
+      >
+        {!isMobile ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={toggleCollapse}
+            aria-label={collapsed ? t('nav.expandSidebar', 'Expand sidebar') : t('nav.collapseSidebar', 'Collapse sidebar')}
+            title={`${collapsed ? 'Expand' : 'Collapse'} sidebar (Ctrl/Cmd+B)`}
+            className="h-9 w-9 shrink-0 text-text-muted hover:text-text-main"
+          >
+            {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+          </Button>
+        ) : null}
         <Button
-          className="w-full justify-center gap-2"
+          className="flex-1 justify-center gap-2"
           onClick={() => {
             resetDraft();
             navigate(ROUTES.CHAT);
             onNavigate?.();
           }}
+          aria-label={t('actions.newConsultation') ?? 'New consultation'}
+          title={collapsed && !isMobile ? t('actions.newConsultation') ?? '' : undefined}
         >
           <Plus size={16} />
           {(!collapsed || isMobile) && <span>{t('actions.newConsultation')}</span>}

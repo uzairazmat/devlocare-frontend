@@ -107,6 +107,14 @@ export interface PredictionResponse {
   extracted_symptoms: string[];
   explanation: Explanation;
   disclaimer: string;
+  /**
+   * Original symptom text the user submitted. The live `/predict/text`
+   * endpoint may omit it, but `GET /history/{log_id}` should always include
+   * it so the history detail page can display the user's question.
+   */
+  raw_text?: string | null;
+  /** Optional ISO timestamp (history detail). */
+  created_at?: string | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -341,6 +349,23 @@ export interface CreateAdminBody {
   username: string;
   email: string;
   password: string;
+}
+
+/** Filter for the admin user-listing endpoint. `null` / `undefined` = all. */
+export interface AdminUsersQuery {
+  limit: number;
+  offset: number;
+  /** "admins" | "users" | null  — frontend sends one of these labels. */
+  role?: 'admins' | 'users' | null;
+  search?: string | null;
+}
+
+export interface AdminUsersListResponse {
+  items: User[];
+  total: number;
+  has_more: boolean;
+  limit: number;
+  offset: number;
 }
 
 // ---------------------------------------------------------------------------
