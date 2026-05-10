@@ -20,13 +20,17 @@ function PredictionCardBase({ data, feedbackSlot }: Props) {
   const lang = useLanguageStore((s) => s.language);
 
   const careTip =
-    (lang === 'Urdu' ? data.care_tips.ur : data.care_tips.en) ?? data.care_tips.en;
+    (lang === 'Urdu' ? data.care_tips?.ur : data.care_tips?.en) ?? data.care_tips?.en ?? null;
+  const topConditions = data.top_conditions ?? [];
+  const redFlags = data.red_flags ?? [];
 
   return (
     <CardSoft className="space-y-6">
       {/* Header: triage + specialist */}
       <div className="flex flex-wrap items-center gap-3">
-        <TriagePill level={data.triage_level} label={t(`triage.${data.triage_level}`)} />
+        {data.triage_level ? (
+          <TriagePill level={data.triage_level} label={t(`triage.${data.triage_level}`)} />
+        ) : null}
         {data.recommended_specialist ? (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs text-text-body">
             <Stethoscope size={14} className="text-primary" />
@@ -36,24 +40,26 @@ function PredictionCardBase({ data, feedbackSlot }: Props) {
       </div>
 
       {/* Top-3 conditions */}
-      <section aria-label={t('chat.topConditions')}>
-        <h3 className="mb-3 text-sm font-medium uppercase tracking-wide text-text-muted">
-          {t('chat.topConditions')}
-        </h3>
-        <ul className="space-y-3">
-          {data.top_conditions.map((c) => (
-            <li key={c.name_en} className="rounded-xl border border-border bg-card p-4">
-              <div className="mb-2 flex items-center justify-between gap-3">
-                <p className="font-medium text-text-main">{c.name}</p>
-                {c.specialist_type ? (
-                  <span className="text-xs text-text-muted">{c.specialist_type}</span>
-                ) : null}
-              </div>
-              <ConfidenceBar value={c.confidence} />
-            </li>
-          ))}
-        </ul>
-      </section>
+      {topConditions.length > 0 ? (
+        <section aria-label={t('chat.topConditions')}>
+          <h3 className="mb-3 text-sm font-medium uppercase tracking-wide text-text-muted">
+            {t('chat.topConditions')}
+          </h3>
+          <ul className="space-y-3">
+            {topConditions.map((c) => (
+              <li key={c.name_en} className="rounded-xl border border-border bg-card p-4">
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <p className="font-medium text-text-main">{c.name}</p>
+                  {c.specialist_type ? (
+                    <span className="text-xs text-text-muted">{c.specialist_type}</span>
+                  ) : null}
+                </div>
+                <ConfidenceBar value={c.confidence} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {/* Care tips */}
       {careTip ? (
@@ -68,7 +74,7 @@ function PredictionCardBase({ data, feedbackSlot }: Props) {
       ) : null}
 
       {/* Red flags */}
-      {data.red_flags.length > 0 ? (
+      {redFlags.length > 0 ? (
         <section
           aria-label={t('chat.redFlags')}
           className="rounded-2xl border border-danger/30 bg-danger/5 p-4"
@@ -77,7 +83,7 @@ function PredictionCardBase({ data, feedbackSlot }: Props) {
             <AlertTriangle size={14} /> {t('chat.redFlags')}
           </h3>
           <ul className="list-disc ps-5 text-sm text-text-body">
-            {data.red_flags.map((f) => (
+            {redFlags.map((f) => (
               <li key={f}>{f}</li>
             ))}
           </ul>
@@ -85,7 +91,7 @@ function PredictionCardBase({ data, feedbackSlot }: Props) {
       ) : null}
 
       {/* Explanation */}
-      <ExplanationPanel explanation={data.explanation} />
+      {data.explanation ? <ExplanationPanel explanation={data.explanation} /> : null}
 
       {feedbackSlot}
 

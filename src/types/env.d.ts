@@ -10,6 +10,7 @@ interface ImportMetaEnv {
   readonly VITE_TOKEN_STORAGE: 'session' | 'memory';
   readonly VITE_SENTRY_DSN?: string;
   readonly VITE_BUILD_VERSION?: string;
+  readonly VITE_CONFIDENCE_THRESHOLD?: string;
 }
 
 interface ImportMeta {

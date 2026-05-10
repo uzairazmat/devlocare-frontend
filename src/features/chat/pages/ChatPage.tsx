@@ -1,55 +1,60 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Sparkles, Loader2 } from 'lucide-react';
+import { Sparkles, Loader2, Plus } from 'lucide-react';
 import { Composer } from '@/components/chat/Composer';
 import { PredictionCard } from '@/components/chat/PredictionCard';
 import { FeedbackBar } from '@/components/chat/FeedbackBar';
 import { EmergencyResourcesCard } from '@/components/chat/EmergencyResourcesCard';
-import { ClarifyPrompt } from '@/components/chat/ClarifyPrompt';
 import { Disclaimer } from '@/components/layout/Disclaimer';
+import { Button } from '@/components/ui/button';
 import { useChatDraftStore } from '@/stores/useChatDraftStore';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { usePredictText } from '../hooks/usePredictText';
 import { ApiError } from '@/lib/api/errors';
 import { toast } from '@/stores/useToastStore';
-import type { PredictionResponse } from '@/types/api';
+import type { ChatTurn, PredictionResponse } from '@/types/api';
 import { Card } from '@/components/ui/card';
 import { containsCrisis } from '@/lib/safety/crisisKeywords';
 import { QUESTION_PREVIEW_CHARS } from '@/config/constants';
-
-interface ConversationTurn {
-  id: string;
-  question: string;
-  answer: PredictionResponse | null;
-  /** Sticky flag — once a question triggers crisis detection, the resources
-   *  card stays attached to that turn for the whole session. */
-  crisis: boolean;
-}
 
 export default function ChatPage() {
   const { t } = useTranslation();
   const draft = useChatDraftStore();
   const isAuthed = useAuthStore((s) => Boolean(s.user));
   const predict = usePredictText();
-  const [conversation, setConversation] = useState<ConversationTurn[]>([]);
+
+  // The backend owns the conversation state — we just keep a pointer to the
+  // current SymptomLog, the latest server response, and a transient pending
+  // user turn so the bubble appears immediately while the call is in flight.
+  const [currentLogId, setCurrentLogId] = useState<number | null>(null);
+  const [latest, setLatest] = useState<PredictionResponse | null>(null);
+  const [pendingUserTurn, setPendingUserTurn] = useState<string | null>(null);
+  const [crisisFlagged, setCrisisFlagged] = useState(false);
 
   const sessionId = useChatDraftStore((s) => s.sessionId);
+  const resetDraft = useChatDraftStore((s) => s.reset);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
+  // "New consultation" — clear the local thread; sessionId increments via
+  // useChatDraftStore.reset() (in Composer/Sidebar) and lands here.
   useEffect(() => {
-    setConversation([]);
+    setCurrentLogId(null);
+    setLatest(null);
+    setPendingUserTurn(null);
+    setCrisisFlagged(false);
   }, [sessionId]);
 
+  // Auto-scroll to the latest bubble whenever the thread grows or we're
+  // waiting on a response.
   useEffect(() => {
-    // Scroll to bottom when a new prediction lands.
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
-  }, [conversation.length, predict.isPending]);
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+  }, [latest, pendingUserTurn, predict.isPending]);
 
-  async function submitText(question: string, options?: { clearDraft?: boolean }) {
-    const id = crypto.randomUUID();
-    const crisis = containsCrisis(question);
-    setConversation((prev) => [...prev, { id, question, answer: null, crisis }]);
-
+  async function submitText(question: string) {
+    if (containsCrisis(question)) setCrisisFlagged(true);
+    setPendingUserTurn(question);
     try {
       const data = await predict.mutateAsync({
         text: question,
@@ -59,68 +64,91 @@ export default function ChatPage() {
         severity: draft.severity,
         pregnancy: draft.pregnancy,
         chronic_disease: draft.chronic_disease,
+        log_id: currentLogId,
       });
-      setConversation((prev) => prev.map((m) => (m.id === id ? { ...m, answer: data } : m)));
-      if (options?.clearDraft !== false) draft.setText('');
+      setLatest(data);
+      if (data.log_id != null) setCurrentLogId(data.log_id);
+      setPendingUserTurn(null);
+      draft.setText('');
     } catch (err) {
-      setConversation((prev) => prev.filter((m) => m.id !== id));
+      setPendingUserTurn(null);
       toast.error(err instanceof ApiError ? err.message : t('errors.generic'));
     }
   }
 
   function handleSubmit() {
-    void submitText(draft.text.trim());
+    const next = draft.text.trim();
+    if (!next) return;
+    void submitText(next);
   }
 
-  function handleAugment(originalQuestion: string, additional: string) {
-    void submitText(`${originalQuestion} ${additional}`.trim(), { clearDraft: false });
-  }
+  // The thread we render: server history + an optimistic user bubble while
+  // the request is in flight (server hasn't echoed it back yet).
+  const history: ChatTurn[] = latest?.chat_history ?? [];
+  const showOptimistic = pendingUserTurn != null;
+
+  const isResolved = latest != null && latest.requires_followup === false;
+  const showEmpty = history.length === 0 && !showOptimistic;
 
   return (
     <div className="mx-auto flex h-[calc(100vh-3.5rem)] w-full max-w-2xl flex-col px-3 md:px-4">
-      <div ref={scrollRef} className="flex-1 space-y-6 overflow-y-auto py-6" aria-live="polite">
-        {conversation.length === 0 ? (
+      <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto py-6" aria-live="polite">
+        {showEmpty ? (
           <EmptyHero />
         ) : (
-          conversation.map((m) => (
-            <article key={m.id} className="space-y-4 animate-fade-in">
-              <QuestionBubble text={m.question} />
-              {m.crisis ? <EmergencyResourcesCard /> : null}
-              {m.answer ? (
-                <>
-                  <PredictionCard
-                    data={m.answer}
-                    feedbackSlot={
-                      isAuthed && m.answer.log_id ? <FeedbackBar logId={m.answer.log_id} /> : null
-                    }
-                  />
-                  <ClarifyPrompt
-                    prediction={m.answer}
-                    onAugment={(extra) => handleAugment(m.question, extra)}
-                  />
-                </>
+          <>
+            {crisisFlagged ? <EmergencyResourcesCard /> : null}
+            {history.map((turn, idx) =>
+              turn.role === 'user' ? (
+                <UserBubble key={`h-${idx}`} text={turn.text} />
               ) : (
-                <ThinkingBubble />
-              )}
-            </article>
-          ))
+                <AssistantBubble key={`h-${idx}`} text={turn.text} />
+              ),
+            )}
+
+            {showOptimistic ? <UserBubble text={pendingUserTurn!} /> : null}
+            {predict.isPending ? <ThinkingBubble /> : null}
+
+            {/* Final assessment card — only when the server signals a
+                resolved thread. ML fields are optional in the follow-up
+                branch and may not be present here. */}
+            {isResolved && latest && (latest.top_conditions?.length ?? 0) > 0 ? (
+              <PredictionCard
+                data={latest}
+                feedbackSlot={
+                  isAuthed && latest.log_id ? <FeedbackBar logId={latest.log_id} /> : null
+                }
+              />
+            ) : null}
+          </>
         )}
       </div>
 
       <div className="space-y-2 pb-4 pt-2">
         <Disclaimer />
-        <Composer onSubmit={handleSubmit} isPending={predict.isPending} />
+        {isResolved ? (
+          <Button
+            type="button"
+            onClick={() => resetDraft()}
+            className="w-full justify-center gap-2"
+            aria-label={t('actions.newConsultation') ?? 'New consultation'}
+          >
+            <Plus size={16} />
+            <span>{t('actions.newConsultation', 'Start new consultation')}</span>
+          </Button>
+        ) : (
+          <Composer onSubmit={handleSubmit} isPending={predict.isPending} />
+        )}
       </div>
     </div>
   );
 }
 
 /**
- * The user's submitted question, rendered as a chat bubble. Long messages
- * collapse to `QUESTION_PREVIEW_CHARS` with a "See more / less" toggle so the
- * conversation flow stays scannable.
+ * User message bubble (right-aligned, primary color).
+ * Long messages collapse to `QUESTION_PREVIEW_CHARS` with a "See more" toggle.
  */
-function QuestionBubble({ text }: { text: string }) {
+function UserBubble({ text }: { text: string }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const isLong = text.length > QUESTION_PREVIEW_CHARS;
@@ -128,7 +156,7 @@ function QuestionBubble({ text }: { text: string }) {
 
   return (
     <div className="flex justify-end">
-      <div className="ms-auto max-w-[88%] rounded-2xl bg-primary px-4 py-2.5 text-sm text-[var(--primary-foreground)] [direction:inherit]">
+      <div className="ms-auto max-w-[88%] rounded-2xl bg-primary px-4 py-2.5 text-sm text-[var(--primary-foreground)] [direction:inherit] animate-fade-in">
         <p className="whitespace-pre-wrap break-words">{visible}</p>
         {isLong ? (
           <button
@@ -139,6 +167,20 @@ function QuestionBubble({ text }: { text: string }) {
             {expanded ? t('actions.seeLess', 'See less') : t('actions.seeMore', 'See more')}
           </button>
         ) : null}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Assistant message bubble (left-aligned, soft/muted background) used for
+ * follow-up questions and the resolution acknowledgement.
+ */
+function AssistantBubble({ text }: { text: string }) {
+  return (
+    <div className="flex justify-start">
+      <div className="me-auto max-w-[88%] rounded-2xl bg-soft px-4 py-2.5 text-sm text-text-body animate-fade-in">
+        <p className="whitespace-pre-wrap break-words">{text}</p>
       </div>
     </div>
   );

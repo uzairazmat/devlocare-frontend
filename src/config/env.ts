@@ -22,6 +22,28 @@ const positiveInt = (fallback: number) =>
       return Number.isFinite(n) && n > 0 ? Math.floor(n) : fallback;
     });
 
+/**
+ * Parses a [0, 1] decimal env value (e.g. confidence threshold). Falls back
+ * to `fallback` if the value is missing/empty, and rejects values outside
+ * the valid range so misconfiguration is caught at boot.
+ */
+const unitInterval = (fallback: number) =>
+  z
+    .union([z.number(), z.string()])
+    .optional()
+    .transform((v, ctx) => {
+      if (v === undefined || v === '') return fallback;
+      const n = typeof v === 'number' ? v : Number(v);
+      if (!Number.isFinite(n) || n < 0 || n > 1) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'must be a number between 0 and 1 (inclusive)',
+        });
+        return z.NEVER;
+      }
+      return n;
+    });
+
 const EnvSchema = z.object({
   API_BASE_URL: z.string().url({ message: 'VITE_API_BASE_URL must be a valid URL' }),
   APP_NAME: z.string().min(1).default('DevloCare'),
@@ -51,6 +73,12 @@ const EnvSchema = z.object({
   FEEDBACK_TEXT_MAX: positiveInt(1000),
   QUESTION_PREVIEW_CHARS: positiveInt(180),
   HISTORY_RAW_PREVIEW_CHARS: positiveInt(240),
+  /**
+   * Top-condition confidence at/above which the prediction is treated as
+   * "successful". Below this, the UI keeps the composer open and asks for
+   * more context. Range [0, 1]. Default 0.35.
+   */
+  CONFIDENCE_THRESHOLD: unitInterval(0.35),
 });
 
 export type Env = z.infer<typeof EnvSchema>;
@@ -76,6 +104,7 @@ function readEnv(): Env {
     FEEDBACK_TEXT_MAX: import.meta.env.VITE_FEEDBACK_TEXT_MAX,
     QUESTION_PREVIEW_CHARS: import.meta.env.VITE_QUESTION_PREVIEW_CHARS,
     HISTORY_RAW_PREVIEW_CHARS: import.meta.env.VITE_HISTORY_RAW_PREVIEW_CHARS,
+    CONFIDENCE_THRESHOLD: import.meta.env.VITE_CONFIDENCE_THRESHOLD,
   };
 
   const parsed = EnvSchema.safeParse(raw);

@@ -67,6 +67,21 @@ export interface PredictBody {
   severity?: Severity | null;
   pregnancy?: boolean;
   chronic_disease?: string | null;
+  /**
+   * Existing thread id. When present, the backend appends to that
+   * SymptomLog's chat_history rather than creating a new row. Pass `null`
+   * (or omit) to start a fresh consultation.
+   */
+  log_id?: number | null;
+}
+
+/**
+ * One turn in the stateful chat history maintained server-side. The backend
+ * strips its internal `ml_text` field before sending these to clients.
+ */
+export interface ChatTurn {
+  role: 'user' | 'assistant';
+  text: string;
 }
 
 export interface CareTipsBilingual {
@@ -99,13 +114,30 @@ export interface Explanation {
 export interface PredictionResponse {
   log_id: number | null;
   language: Language;
-  top_conditions: TopCondition[];
-  triage_level: TriageLevel;
-  recommended_specialist: string | null;
-  care_tips: CareTipsBilingual;
-  red_flags: string[];
-  extracted_symptoms: string[];
-  explanation: Explanation;
+  /**
+   * When true the backend has asked a clarifying question and is awaiting
+   * the next user turn — ML fields below will be empty/null and the UI
+   * should keep the composer open. When false the assessment is final.
+   */
+  requires_followup: boolean;
+  /**
+   * Latest assistant question (mirrored as the last assistant turn in
+   * `chat_history`). Null when `requires_followup` is false.
+   */
+  followup_message?: string | null;
+  /** Full conversation thread, server-maintained. Always present. */
+  chat_history: ChatTurn[];
+  /**
+   * The ML output. Optional because the follow-up branch returns without a
+   * triage decision. Treat as final only when `requires_followup === false`.
+   */
+  top_conditions?: TopCondition[];
+  triage_level?: TriageLevel | null;
+  recommended_specialist?: string | null;
+  care_tips?: CareTipsBilingual;
+  red_flags?: string[];
+  extracted_symptoms?: string[];
+  explanation?: Explanation | null;
   disclaimer: string;
   /**
    * Original symptom text the user submitted. The live `/predict/text`

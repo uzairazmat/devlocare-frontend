@@ -15,6 +15,13 @@ export const QUESTION_PREVIEW_CHARS = env.QUESTION_PREVIEW_CHARS;
 /** Char threshold beyond which raw_text in history list rows collapses. */
 export const HISTORY_RAW_PREVIEW_CHARS = env.HISTORY_RAW_PREVIEW_CHARS;
 
+/**
+ * Top-condition confidence at/above which the chat treats the prediction as
+ * successful (composer hidden, "New Consultation" CTA shown). Below it, the
+ * UI keeps the composer open and asks the user to add more detail.
+ */
+export const CONFIDENCE_THRESHOLD = env.CONFIDENCE_THRESHOLD;
+
 export const STORAGE_KEYS = {
   THEME: 'devlocare:theme',
   LANGUAGE: 'devlocare:language',
