@@ -13,8 +13,10 @@ interface ChatDraftState {
   severity: Severity | null;
   pregnancy: boolean;
   chronic_disease: string | null;
+  /** Increments on every reset() so consumers can react to "new chat" */
+  sessionId: number;
   setText: (v: string) => void;
-  setMeta: (m: Partial<Omit<ChatDraftState, 'setText' | 'setMeta' | 'reset'>>) => void;
+  setMeta: (m: Partial<Omit<ChatDraftState, 'setText' | 'setMeta' | 'reset' | 'sessionId'>>) => void;
   reset: () => void;
 }
 
@@ -28,9 +30,10 @@ const initial = {
   chronic_disease: null,
 };
 
-export const useChatDraftStore = create<ChatDraftState>((set) => ({
+export const useChatDraftStore = create<ChatDraftState>((set, get) => ({
   ...initial,
+  sessionId: 0,
   setText: (text) => set({ text }),
   setMeta: (m) => set(m),
-  reset: () => set(initial),
+  reset: () => set({ ...initial, sessionId: get().sessionId + 1 }),
 }));

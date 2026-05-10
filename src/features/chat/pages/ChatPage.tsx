@@ -33,7 +33,12 @@ export default function ChatPage() {
   const predict = usePredictText();
   const [conversation, setConversation] = useState<ConversationTurn[]>([]);
 
+  const sessionId = useChatDraftStore((s) => s.sessionId);
   const scrollRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setConversation([]);
+  }, [sessionId]);
 
   useEffect(() => {
     // Scroll to bottom when a new prediction lands.

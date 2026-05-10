@@ -17,9 +17,15 @@ interface Props {
 export function Composer({ onSubmit, isPending }: Props) {
   const { t } = useTranslation();
   const draft = useChatDraftStore();
+  const sessionId = useChatDraftStore((s) => s.sessionId);
   const ref = useAutoResizeTextarea<HTMLTextAreaElement>(draft.text, 6, 1);
   const [showMeta, setShowMeta] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Auto-focus on mount and whenever a new chat session starts.
+  useEffect(() => {
+    ref.current?.focus();
+  }, [sessionId, ref]);
 
   // Validate on text change
   useEffect(() => {

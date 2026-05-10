@@ -8,6 +8,7 @@ import {
   History as HistoryIcon,
   PanelLeftClose,
   PanelLeftOpen,
+  Settings,
 } from 'lucide-react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useAuthStore } from '@/stores/useAuthStore';
@@ -132,6 +133,19 @@ export function Sidebar({ onNavigate, variant = 'desktop' }: SidebarProps = {}) 
           <Plus size={16} />
           {(!collapsed || isMobile) && <span>{t('actions.newConsultation')}</span>}
         </Button>
+        {!isMobile && collapsed && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={toggleCollapse}
+            aria-label={t('nav.history')}
+            title={t('nav.history')}
+            className="h-9 w-9 shrink-0 text-text-muted hover:text-text-main"
+          >
+            <HistoryIcon size={16} />
+          </Button>
+        )}
       </div>
 
       {(!collapsed || isMobile) && (
@@ -142,16 +156,12 @@ export function Sidebar({ onNavigate, variant = 'desktop' }: SidebarProps = {}) 
       )}
 
       <div ref={parentRef} className="flex-1 overflow-y-auto px-2 pb-4">
-        {!user ? (
-          !collapsed && (
-            <div className="rounded-xl border border-dashed border-border bg-soft p-4 text-xs text-text-muted">
-              {t('states.guestHistory')}
-            </div>
-          )
+        {(!collapsed || isMobile) && (!user ? (
+          <div className="rounded-xl border border-dashed border-border bg-soft p-4 text-xs text-text-muted">
+            {t('states.guestHistory')}
+          </div>
         ) : empty ? (
-          !collapsed && (
-            <div className="px-2 py-6 text-center text-xs text-text-muted">{t('states.empty')}</div>
-          )
+          <div className="px-2 py-6 text-center text-xs text-text-muted">{t('states.empty')}</div>
         ) : isError ? (
           <div className="px-2 py-6 text-center text-xs text-danger">{t('states.error')}</div>
         ) : (
@@ -192,7 +202,22 @@ export function Sidebar({ onNavigate, variant = 'desktop' }: SidebarProps = {}) 
               </div>
             ) : null}
           </div>
-        )}
+        ))}
+      </div>
+
+      {/* Bottom settings link */}
+      <div className={cn('border-t border-border p-3', !isMobile && collapsed && 'flex justify-center')}>
+        <Link
+          to={ROUTES.SETTINGS}
+          className={cn(
+            'flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-text-muted transition-colors hover:bg-hover hover:text-text-main',
+            !isMobile && collapsed && 'justify-center px-2',
+          )}
+          title={collapsed && !isMobile ? 'Settings' : undefined}
+        >
+          <Settings size={16} />
+          {(!collapsed || isMobile) && <span>{t('nav.settings', 'Settings')}</span>}
+        </Link>
       </div>
     </aside>
   );
